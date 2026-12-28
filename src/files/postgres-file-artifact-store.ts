@@ -187,7 +187,7 @@ export function createPostgresFileArtifactStore(
       if (!artifact.enabled || !artifact.blobKey) return null;
       const bytes = await byteStore.open(artifact.blobKey, range);
       if (!bytes) return null;
-      return { artifact, sizeBytes: bytes.sizeBytes, stream: bytes.stream };
+      return { artifact, sizeBytes: bytes.sizeBytes || artifact.sizeBytes, stream: bytes.stream };
     },
 
     async open(id, range) {
@@ -195,7 +195,7 @@ export function createPostgresFileArtifactStore(
       if (!r || !r.enabled || !r.blobKey) return null;
       const bytes = await byteStore.open(r.blobKey, range);
       if (!bytes) return null;
-      return { artifact: r, sizeBytes: bytes.sizeBytes, stream: bytes.stream };
+      return { artifact: r, sizeBytes: bytes.sizeBytes || r.sizeBytes, stream: bytes.stream };
     },
 
     listOwnedByScopes: (scopes, opts) => listFiles(scopes, opts),
