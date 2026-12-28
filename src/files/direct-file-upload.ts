@@ -90,7 +90,7 @@ export function createDirectFileUploads(options: {
         Metadata?: Record<string, string>;
       };
       if (
-        head.ContentLength !== row.sizeBytes ||
+        (head.ContentLength !== undefined && head.ContentLength !== row.sizeBytes) ||
         head.ChecksumSHA256 !== multipartChecksum(row.checksums) ||
         head.Metadata?.["qm-upload"] !== row.id
       )
