@@ -267,3 +267,17 @@ test("pg stores mimetypes as parsed media types and anything unparseable as octe
     ["application/octet-stream", "application/octet-stream", "text/csv;charset=iso-8859-1"],
   );
 });
+
+test("a store that omits the object length still reports the recorded file size", async () => {
+  const bytes = createMemoryDurableByteStore();
+  const store = createPostgresFileArtifactStore(URL!, {
+    ...bytes,
+    open: async (key, range) => {
+      const opened = await bytes.open(key, range);
+      return opened && { ...opened, sizeBytes: 0 };
+    },
+  });
+  const { artifact } = await store.put(put({ id: "no-length", path: "p/no-length", data: Buffer.from("été") }));
+  assert.equal((await store.open("no-length"))?.sizeBytes, 5);
+  assert.equal((await store.openArtifact(artifact))?.sizeBytes, 5);
+});
